@@ -1,3 +1,7 @@
+# PatchToolsBags 0.1.7-alpha.2
+
+- On Forever, a blocked inventory item use switches the bag key to Blizzard bags for the session. In combat the window switch waits until combat ends. Use the item again manually.
+
 # PatchToolsBags 0.1.7-alpha.1
 
 - Test a fix for blocked drag-and-drop in Forever when placing a carried item in another backpack slot.

@@ -124,7 +124,7 @@ function Bags:Sort()
     Step()
 end
 function Bags:CanReplace()
-    if not self.db.replaceBags then return false end
+    if self.nativeAfterBlockedUse or not self.db.replaceBags then return false end
     local loaded=C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
     for _,name in ipairs({"Baganator","Bagnon","AdiBags","ArkInventory","BetterBags"}) do
         if loaded(name) then return false end
@@ -227,7 +227,17 @@ function Bags:InstallBagAccess()
 end
 local events=CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
-events:SetScript("OnEvent",function(_,event)
+-- A forbidden use must never be retried from addon Lua. Let the next
+-- hardware click go to Blizzard and keep the user's saved preference intact.
+local function RestoreNativeInventory()
+    if not Bags.pendingNativeInventory or InCombatLockdown() then return end
+    Bags.pendingNativeInventory=nil
+    Bags:MaskNativeCarriedBags(false)
+    if Bags.window then Bags.window:Hide() end
+    if Bags.bankOpen then Bags:UpdateBankReplacement() end
+    OpenAllBags()
+end
+events:SetScript("OnEvent",function(_,event,source,action)
     if event=="PLAYER_LOGIN" then
         Bags.owner=_G.PatchTools
         if not Bags.owner or not Bags.owner.RegisterOptionsPage or not C_Container then return end
@@ -246,6 +256,11 @@ events:SetScript("OnEvent",function(_,event)
         Bags.db.backgroundTransparency=math.max(0,math.min(0.8,tonumber(Bags.db.backgroundTransparency) or 0))
         Bags.owner:RegisterOptionsPage("bags",Bags:T("Bags","Taschen"),function(parent) Bags:BuildOptions(parent) end)
         Bags:InstallBagAccess()
+        if Bags.owner.isForever then
+            events:RegisterEvent("ADDON_ACTION_BLOCKED")
+            events:RegisterEvent("ADDON_ACTION_FORBIDDEN")
+            events:RegisterEvent("PLAYER_REGEN_ENABLED")
+        end
         if Bags.InstallBankAccess then Bags:InstallBankAccess(events) end
         SLASH_PATCHTOOLSBAGS1="/ptbags"; SLASH_PATCHTOOLSBAGS2="/patchtoolsbags"
         SlashCmdList.PATCHTOOLSBAGS=function(msg)
@@ -265,6 +280,21 @@ events:SetScript("OnEvent",function(_,event)
             if type(Bags.owner[method])=="function" then hooksecurefunc(Bags.owner,method,function() Bags:QueueRefresh() end) end
         end
     elseif Bags.db then
+        if event=="ADDON_ACTION_BLOCKED" or event=="ADDON_ACTION_FORBIDDEN" then
+            local fn=type(action)=="string" and action:gsub("%(%s*%)$","")
+            if source==addon and (fn=="UseContainerItem" or fn=="C_Container.UseContainerItem")
+                and not Bags.nativeAfterBlockedUse then
+                Bags.nativeAfterBlockedUse=true
+                Bags.pendingNativeInventory=true
+                Bags:Print("Item use was blocked. Switching to Blizzard bags for this session as soon as combat allows.",
+                    "Itembenutzung blockiert. Sobald der Kampf es erlaubt, öffnen sich für diese Sitzung die Blizzard-Taschen.")
+                C_Timer.After(0,RestoreNativeInventory)
+            end
+            return
+        elseif event=="PLAYER_REGEN_ENABLED" then
+            RestoreNativeInventory()
+            return
+        end
         if Bags.HandleBankEvent and Bags:HandleBankEvent(event) then return end
         if event=="PLAYER_EQUIPMENT_CHANGED" or event=="PLAYER_LEVEL_UP" or event=="GET_ITEM_INFO_RECEIVED" or event=="ADDON_LOADED" then
             Bags:InvalidatePawnUpgrades()

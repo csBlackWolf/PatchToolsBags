@@ -726,3 +726,21 @@ Bags:Sort(); drain()
 assert(mutations>afterRefusal and inventory[0][1].stackCount==6 and not inventory[0][2],
  'Changed contents must allow a successful retry')
 print('PASS: refused drop restoration, quiet unchanged repeated sorts and retry after item changes.')
+
+local nativeInventoryOpens=0
+OpenAllBags=function() nativeInventoryOpens=nativeInventoryOpens+1 end
+Bags.bankOpen=nil
+Bags.window:Show()
+eventFrame.scripts.OnEvent(eventFrame,'ADDON_ACTION_FORBIDDEN','Other','UseContainerItem()')
+eventFrame.scripts.OnEvent(eventFrame,'ADDON_ACTION_BLOCKED','PatchToolsBags','Other()')
+assert(not Bags.nativeAfterBlockedUse)
+combat=true
+eventFrame.scripts.OnEvent(eventFrame,'ADDON_ACTION_FORBIDDEN','PatchToolsBags','UseContainerItem()')
+drain()
+assert(Bags.nativeAfterBlockedUse and not Bags:CanReplace() and nativeInventoryOpens==0)
+combat=false
+eventFrame.scripts.OnEvent(eventFrame,'PLAYER_REGEN_ENABLED')
+eventFrame.scripts.OnEvent(eventFrame,'ADDON_ACTION_BLOCKED','PatchToolsBags','C_Container.UseContainerItem')
+drain()
+assert(not Bags.window:IsShown() and nativeInventoryOpens==1 and Bags.db.replaceBags)
+print('PASS: blocked native use restores Blizzard bags once, defers in combat and preserves settings.')
