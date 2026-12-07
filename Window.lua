@@ -130,13 +130,20 @@ function Bags:CreateItemButton(parent,bag,slot)
     for _,key in ipairs({"BattlepayItemTexture","NewItemTexture","flash"}) do
         if b[key] then b[key]:Hide() end
     end
+    -- Forever's native handler reads bagid through OnAttributeChanged.
+    -- Bind it once, as Blizzard does when initializing each physical slot.
+    if b.SetBagID then b:SetBagID(bag) end
     b:SetID(slot); b:SetSize(36,36)
     b:RegisterForClicks("LeftButtonUp","RightButtonUp"); b:RegisterForDrag("LeftButton")
     -- Keep the secure XML click/drag scripts inherited from Blizzard intact.
     -- Replacing them with addon closures taints spell-targeted item use (pet
     -- feeding, enchanting, etc.). Sorting disables the buttons instead.
-    b:HookScript("OnDragStart",function(button) self:ClearItemHover(button) end)
-    b:HookScript("OnDragStop",function(button) self:ClearItemHover(button) end)
+    -- On Forever, receiving a drop dispatches through OnDragStart and OnClick.
+    -- Its lock-change refresh already clears the custom hover while dragging.
+    if not self.owner.isForever then
+        b:HookScript("OnDragStart",function(button) self:ClearItemHover(button) end)
+        b:HookScript("OnDragStop",function(button) self:ClearItemHover(button) end)
+    end
     b.UpdateTooltip=function(button) self:Tooltip(button) end
     b:SetScript("OnEnter",function(button)
         if not GetCursorInfo() then button.hover:Show() end

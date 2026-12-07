@@ -1,3 +1,7 @@
+# PatchToolsBags 0.1.7-alpha.1
+
+- Test a fix for blocked drag-and-drop in Forever when placing a carried item in another backpack slot.
+
 # PatchToolsBags 0.1.6 — 2026-11-06
 
 - Respect material restrictions when moving items into profession-slot bags. Crafting materials are no longer treated as universally compatible with every profession bag.

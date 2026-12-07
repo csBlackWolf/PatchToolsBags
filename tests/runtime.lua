@@ -60,7 +60,7 @@ function methods:GetChildren()
  return table.unpack(children)
 end
 function methods:SetAttribute(key,value)
- assert(not self.nativeScripts,'native button attributes must stay unchanged')
+ assert(not self.nativeScripts or key=='bagid','native action attributes must stay unchanged')
  self.attributes=self.attributes or {}; self.attributes[key]=value
 end
 function methods:GetTexture() return self.texture end
@@ -99,6 +99,10 @@ function CreateFrame(kind,name,parent,template)
  if name then _G[name]=f end
  if template=='OptionsSliderTemplate' then _G[name..'Low']=CreateFrame('FontString'); _G[name..'High']=CreateFrame('FontString') end
  if template=='ContainerFrameItemButtonTemplate' or template=='BankItemButtonGenericTemplate' then
+  if kind=='ItemButton' then
+   f.SetBagID=function(button,id) button:SetAttribute('bagid',id) end
+   f.GetBagID=function(button) return assert(button:GetAttribute('bagid'),'missing native bag binding') end
+  end
   f.kind=kind
   f.icon=CreateFrame('Texture',name..'IconTexture',f)
   f.Count=CreateFrame('FontString',name..'Count',f)
@@ -113,6 +117,12 @@ function CreateFrame(kind,name,parent,template)
   end
   f.scripts.OnDragStart=function(button) ContainerFrameItemButton_OnDrag(button) end
   f.scripts.OnReceiveDrag=function(button) ContainerFrameItemButton_OnDrag(button) end
+  if kind=='ItemButton' then
+   f.OnClick=f.scripts.OnClick
+   f.OnDragStart=function(button) button:OnClick('LeftButton') end
+   f.scripts.OnDragStart=f.OnDragStart
+   f.scripts.OnReceiveDrag=function(button) button:OnDragStart() end
+  end
  end
  return f
 end
@@ -554,9 +564,17 @@ profession.mouseOver=true; profession.scripts.OnEnter(profession); Bags:RefreshW
 assert(profession.hover:IsShown(),'legacy hover API fallback')
 profession.mouseOver=false; Bags:RefreshWindow(); assert(not profession.hover:IsShown())
 methods.IsMouseOver=mouseMethod; MouseIsOver=nil
+ContainerFrameItemButton_OnClick=function(button) C_Container.PickupContainerItem(button:GetBagID(),button:GetID()) end
+assert(profession.scripts.OnDragStart==profession.OnDragStart)
 profession.scripts.OnDragStart(profession)
 assert(cursor and cursor.itemID==9,'Forever native drag still picks up the real profession-bag item')
-C_Container.PickupContainerItem(5,1); assert(not cursor)
+local backpackTarget=Bags.buttons['0:3']
+local prior=inventory[0][3]
+backpackTarget.scripts.OnReceiveDrag(backpackTarget)
+assert(inventory[0][3].itemID==9 and cursor==prior)
+C_Container.PickupContainerItem(0,3)
+profession.scripts.OnReceiveDrag(profession)
+assert(not cursor and inventory[5][1].itemID==9)
 print('PASS: Forever intrinsic item buttons, missing MouseIsOver global, icon/count/lock rendering, profession bags, hover cleanup and native dragging.')
 C_CurrencyInfo=nil; GetCoinTextureString=function(amount) return 'legacy:'..tostring(amount) end
 assert(Bags:FormatMoney(42)=='legacy:42','Era legacy currency formatter remains supported')
