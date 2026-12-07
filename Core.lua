@@ -227,6 +227,34 @@ function Bags:InstallBagAccess()
 end
 local events=CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
+-- Only inspect our own visible slots. The event reports a function, not an
+-- item, so describe the slot under the mouse as an observation.
+local function HoveredInventorySlot()
+    for _,view in ipairs({Bags,Bags.bankView}) do
+        if view.window and view.window:IsShown() then
+            for _,button in pairs(view.buttons or {}) do
+                if button:IsShown() and button:IsMouseOver() then
+                    local bag,index=button:GetParent():GetID(),button:GetID()
+                    local info=C_Container.GetContainerItemInfo(bag,index)
+                    return ("%d/%d (Item-ID %s)"):format(bag,index,tostring(info and info.itemID or "?"))
+                end
+            end
+        end
+    end
+end
+
+local function BlockedUseReport(event)
+    local ok,slot=pcall(HoveredInventorySlot)
+    if not ok or not slot then slot=Bags:T("unknown","unbekannt") end
+    local _,build=GetBuildInfo()
+    local metadata=(C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+    local version=metadata and metadata(addon,"Version")
+    return ("%s | %s | %s | %s | %s %s | %s %s"):format(
+        date("%H:%M:%S"),version or "?",build or "?",event,
+        Bags:T("combat","Kampf"),InCombatLockdown() and Bags:T("yes","ja") or Bags:T("no","nein"),
+        Bags:T("hovered slot","Platz unter Maus"),slot)
+end
+
 -- A forbidden use must never be retried from addon Lua. Let the next
 -- hardware click go to Blizzard and keep the user's saved preference intact.
 local function RestoreNativeInventory()
@@ -289,6 +317,12 @@ events:SetScript("OnEvent",function(_,event,source,action)
                 Bags:Print("Item use was blocked. Switching to Blizzard bags for this session as soon as combat allows.",
                     "Itembenutzung blockiert. Sobald der Kampf es erlaubt, öffnen sich für diese Sitzung die Blizzard-Taschen.")
                 C_Timer.After(0,RestoreNativeInventory)
+                local ok,report=pcall(BlockedUseReport,event)
+                if ok then
+                    Bags.db.lastBlockedUse=report
+                    Bags:Print(report,report)
+                    if Bags.blockReportText then Bags.blockReportText:SetText(report) end
+                end
             end
             return
         elseif event=="PLAYER_REGEN_ENABLED" then

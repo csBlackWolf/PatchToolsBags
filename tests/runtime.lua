@@ -1,3 +1,4 @@
+GetAddOnMetadata=function() return "test-alpha" end
 Bags={}
 assert(loadfile('Model.lua'))('PatchToolsBags',Bags)
 unpack=table.unpack
@@ -728,6 +729,12 @@ assert(mutations>afterRefusal and inventory[0][1].stackCount==6 and not inventor
 print('PASS: refused drop restoration, quiet unchanged repeated sorts and retry after item changes.')
 
 local nativeInventoryOpens=0
+GetBuildInfo=function() return '1.60.1','70938' end
+C_AddOns=C_AddOns or {}
+C_AddOns.GetAddOnMetadata=function() return 'test-alpha' end
+date=function() return '13:45:17' end
+for _,b in pairs(Bags.buttons) do b.mouseOver=false end
+Bags.buttons['0:1'].mouseOver=true
 OpenAllBags=function() nativeInventoryOpens=nativeInventoryOpens+1 end
 Bags.bankOpen=nil
 Bags.window:Show()
@@ -737,6 +744,7 @@ assert(not Bags.nativeAfterBlockedUse)
 combat=true
 eventFrame.scripts.OnEvent(eventFrame,'ADDON_ACTION_FORBIDDEN','PatchToolsBags','UseContainerItem()')
 drain()
+assert(Bags.db.lastBlockedUse:find("test-alpha",1,true) and Bags.db.lastBlockedUse:find("0/1",1,true) and Bags.db.lastBlockedUse:find("Kampf ja",1,true))
 assert(Bags.nativeAfterBlockedUse and not Bags:CanReplace() and nativeInventoryOpens==0)
 combat=false
 eventFrame.scripts.OnEvent(eventFrame,'PLAYER_REGEN_ENABLED')

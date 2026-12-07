@@ -1,3 +1,7 @@
+# PatchToolsBags 0.1.7-alpha.3
+
+- Automatically show a short diagnostic in chat when a blocked item use triggers native bag recovery. The latest report is also available in the bag settings.
+
 # PatchToolsBags 0.1.7-alpha.2
 
 - On Forever, a blocked inventory item use switches the bag key to Blizzard bags for the session. In combat the window switch waits until combat ends. Use the item again manually.

@@ -1,6 +1,6 @@
-local _,Bags=...
+local addonName,Bags=...
 function Bags:BuildOptions(parent)
-    local title=self:Text(parent,"PatchToolsBags · 0.1.6",16); title:SetPoint("TOPLEFT",0,-5)
+    local title=self:Text(parent,"PatchToolsBags · "..(((C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata)(addonName,"Version") or "?"),16); title:SetPoint("TOPLEFT",0,-5)
     local intro=self:Text(parent,self:T("Your bags and bank in a compact window.","Deine Taschen und Bank in einem kompakten Fenster."),12)
     intro:SetPoint("TOPLEFT",0,-43); intro:SetWidth(560); intro:SetJustifyH("LEFT")
     local function Check(y,en,de,key)
@@ -53,5 +53,7 @@ function Bags:BuildOptions(parent)
     local native=self:Button(parent,self:T("Open Blizzard bank","Blizzard-Bank öffnen"),230,function() self:OpenNativeBank() end)
     native:SetPoint("TOPLEFT",290,-510)
     local note=self:Text(parent,self:T("Drag the title to move; drag the lower right corner to scale.\nCombat sorting changes the display only. Reset: /ptbags reset","Titelleiste ziehen: verschieben. Ecke unten rechts ziehen: skalieren.\nIm Kampf wird nur die Anzeige sortiert. Reset: /ptbags reset"),12)
+    self.blockReportText=note
+    if self.db.lastBlockedUse then note:SetText(self.db.lastBlockedUse) end
     note:SetPoint("TOPLEFT",0,-548); note:SetWidth(560); note:SetJustifyH("LEFT")
 end
