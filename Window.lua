@@ -1,9 +1,17 @@
 local _,Bags=...
 local bronze={0.38,0.29,0.14,1}
 function Bags:FormatMoney(amount)
+    if self.owner and self.owner.FormatMoney then return self.owner:FormatMoney(amount) end
+    -- Bags can also run with an older PatchTools installation.
     local format=C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString or GetCoinTextureString
-    if format then return format(amount) end
-    return tostring(amount).." "..self:T("copper","Kupfer")
+    local text=format and format(amount)
+    if text and text~="" then return text end
+    local gold,silver,copper=math.floor(amount/10000),math.floor(amount/100)%100,amount%100
+    local parts={}
+    if gold>0 then parts[#parts+1]=gold..self:T(" gold"," Gold") end
+    if silver>0 then parts[#parts+1]=silver..self:T(" silver"," Silber") end
+    if copper>0 or #parts==0 then parts[#parts+1]=copper..self:T(" copper"," Kupfer") end
+    return table.concat(parts," ")
 end
 function Bags:Backdrop(frame)
     frame:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1})

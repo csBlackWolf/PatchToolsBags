@@ -580,6 +580,8 @@ print('PASS: Forever intrinsic item buttons, missing MouseIsOver global, icon/co
 C_CurrencyInfo=nil; GetCoinTextureString=function(amount) return 'legacy:'..tostring(amount) end
 assert(Bags:FormatMoney(42)=='legacy:42','Era legacy currency formatter remains supported')
 GetCoinTextureString=nil
+assert(Bags:FormatMoney(1200456)=='120 Gold 4 Silber 56 Kupfer')
+assert(Bags:FormatMoney(10000)=='1 Gold' and Bags:FormatMoney(100)=='1 Silber')
 assert(Bags:FormatMoney(42)=='42 Kupfer','plain currency fallback if neither API is available')
 print('PASS: money display with modern currency namespace, legacy API and missing-API fallback.')
 
