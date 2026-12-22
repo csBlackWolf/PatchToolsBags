@@ -1,3 +1,9 @@
+# PatchToolsBags 0.1.7-alpha.4
+
+- Added diagnostics for bag refreshes and completed or interrupted sorting.
+- Improved currency formatting and integration with the shared PatchTools report.
+- Includes the previous Forever drag and item-use recovery changes. Please test item use and sorting in Classic Era and Forever.
+
 # PatchToolsBags 0.1.7-alpha.3
 
 - Automatically show a short diagnostic in chat when a blocked item use triggers native bag recovery. The latest report is also available in the bag settings.

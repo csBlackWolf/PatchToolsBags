@@ -54,7 +54,10 @@ function Bags:QueueRefresh()
         if bank and bank.window and bank.window:IsShown() then bank:RefreshWindow() end
     end)
 end
-function Bags:StopSort(message)
+function Bags:StopSort(message,complete)
+    if self.sorting and self.owner and self.owner.ReportActivity then
+        self.owner:ReportActivity(complete and "SortComplete" or "SortInterrupted")
+    end
     if self.sorting then self:Sections(self:Scan(),true) end
     self.sorting=nil
     if message then self:Print(message[1],message[2]) end
@@ -72,6 +75,7 @@ function Bags:Sort()
         self:Print("Display sorted. Stacks and specialty-bag moves are skipped during combat.","Anzeige sortiert. Stapel und Spezialtaschen werden im Kampf nicht umgeräumt.")
         return
     end
+    if self.owner and self.owner.ReportActivity then self.owner:ReportActivity("SortStart") end
     self.sorting=true
     local steps=0
     local function Step()
@@ -83,7 +87,7 @@ function Bags:Sort()
         if GetCursorInfo() or not self.window:IsShown() then self:StopSort(); return end
         local move,reason=self:NextMove(self:Scan())
         if reason then self:StopSort({"Items are still locked or loading. Please try again.","Gegenstände sind noch gesperrt oder werden geladen. Bitte erneut versuchen."}); return end
-        if not move then self:StopSort(); return end
+        if not move then self:StopSort(nil,true); return end
         steps=steps+1
         if steps>1000 then self:StopSort({"Sorting stopped; please try again.","Sortierung angehalten; bitte erneut versuchen."}); return end
         local a,b=move.from,move.to
@@ -292,8 +296,9 @@ events:SetScript("OnEvent",function(_,event,source,action)
         if Bags.InstallBankAccess then Bags:InstallBankAccess(events) end
         SLASH_PATCHTOOLSBAGS1="/ptbags"; SLASH_PATCHTOOLSBAGS2="/patchtoolsbags"
         SlashCmdList.PATCHTOOLSBAGS=function(msg)
-            if msg:lower():match("^%s*debug%s*$") then
-                if Bags.owner.OpenDebugReport then Bags.owner:OpenDebugReport()
+            if msg:lower():match("^%s*debug%s*$") or msg:lower():match("^%s*report%s*$") then
+                if Bags.owner.OpenSuiteReport then Bags.owner:OpenSuiteReport()
+                elseif Bags.owner.OpenDebugReport then Bags.owner:OpenDebugReport()
                 else Bags:Print("Update PatchTools to use the diagnostic report.","Für den Diagnosebericht bitte PatchTools aktualisieren.") end
             elseif msg:lower():match("^%s*bank%s*$") then
                 Bags:ShowBank()
@@ -309,6 +314,7 @@ events:SetScript("OnEvent",function(_,event,source,action)
         end
     elseif Bags.db then
         if event=="ADDON_ACTION_BLOCKED" or event=="ADDON_ACTION_FORBIDDEN" then
+            if issecretvalue and (issecretvalue(source) or issecretvalue(action)) then return end
             local fn=type(action)=="string" and action:gsub("%(%s*%)$","")
             if source==addon and (fn=="UseContainerItem" or fn=="C_Container.UseContainerItem")
                 and not Bags.nativeAfterBlockedUse then

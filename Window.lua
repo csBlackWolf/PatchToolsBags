@@ -311,6 +311,7 @@ function Bags:SectionIcon(section)
     return (GetInventoryItemTexture and GetInventoryItemTexture("player",inventory)) or fallback
 end
 function Bags:RefreshWindow()
+    if self.owner and self.owner.ReportActivity then self.owner:ReportActivity(self.isBank and "BankRefresh" or "BagsRefresh") end
     local slots=self:Scan(); local f=self.window
     self:ApplyBackgroundTransparency()
     local emptyAlpha=1-math.max(0,math.min(0.8,tonumber(self.db.backgroundTransparency) or 0))
