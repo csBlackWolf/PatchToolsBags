@@ -282,7 +282,7 @@ events:SetScript("OnEvent",function(_,event,source,action)
             PatchToolsBagsCharacterDB={scale=Bags.db.scale,columns=Bags.db.columns,x=Bags.db.x,y=Bags.db.y}
         end
         Bags.windowDB=PatchToolsBagsCharacterDB
-        for k,v in pairs({replaceBags=true,replaceBank=true,markers=true,pawnUpgrades=true,sortSpecialtyBags=true,autoSortOnOpen=false,backgroundTransparency=0}) do if Bags.db[k]==nil then Bags.db[k]=v end end
+        for k,v in pairs({replaceBags=true,replaceBank=true,markers=true,pawnUpgrades=true,sortSpecialtyBags=true,storeSupplies=true,autoSortOnOpen=false,backgroundTransparency=0}) do if Bags.db[k]==nil then Bags.db[k]=v end end
         Bags.windowDB.columns=math.max(6,math.min(16,tonumber(Bags.windowDB.columns) or 10))
         Bags.windowDB.scale=math.max(0.65,math.min(1.3,tonumber(Bags.windowDB.scale) or 1))
         Bags.db.backgroundTransparency=math.max(0,math.min(0.8,tonumber(Bags.db.backgroundTransparency) or 0))

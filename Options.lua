@@ -1,8 +1,6 @@
 local addonName,Bags=...
 function Bags:BuildOptions(parent)
     local title=self:Text(parent,"PatchToolsBags · "..(((C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata)(addonName,"Version") or "?"),16); title:SetPoint("TOPLEFT",0,-5)
-    local intro=self:Text(parent,self:T("Your bags and bank in a compact window.","Deine Taschen und Bank in einem kompakten Fenster."),12)
-    intro:SetPoint("TOPLEFT",0,-43); intro:SetWidth(560); intro:SetJustifyH("LEFT")
     local function Check(y,en,de,key)
         local b=CreateFrame("CheckButton",nil,parent,"UICheckButtonTemplate")
         b:SetPoint("TOPLEFT",0,y); b:SetChecked(Bags.db[key])
@@ -15,6 +13,9 @@ function Bags:BuildOptions(parent)
             if Bags.UpdateBankReplacement and (key=="replaceBank" or key=="replaceBags") then Bags:UpdateBankReplacement() end
             Bags:QueueRefresh()
         end)
+    end
+    if self.owner.hasProfessionBag then
+        Check(-45,"Store purchased profession supplies in the reagent bag","Gekauftes Berufszubehör in die Reagenzientasche legen","storeSupplies")
     end
     Check(-90,"Replace the standard bag window","Standard-Taschenfenster ersetzen","replaceBags")
     Check(-126,"Use the compact bank window at the banker","Kompaktes Bankfenster beim Bankier verwenden","replaceBank")

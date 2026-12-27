@@ -177,6 +177,7 @@ C_Container={
  end}
 C_Item={GetItemInfo=function(link) local id=tonumber(link:match('%d+')); return 'Item '..id,link,2,1,1,'Type','Subtype',20,'',1,1,id%4,0 end}
 assert(loadfile('Core.lua'))('PatchToolsBags',Bags)
+assert(loadfile('Merchant.lua'))('PatchToolsBags',Bags)
 assert(loadfile('Pawn.lua'))('PatchToolsBags',Bags)
 assert(loadfile('Window.lua'))('PatchToolsBags',Bags)
 assert(loadfile('Bank.lua'))('PatchToolsBags',Bags)
@@ -218,6 +219,20 @@ assert(Bags.buttons['0:3'].mark.desaturated==false,'Grey state must not leak to 
 C_Container.GetContainerItemQuestInfo=savedQuest
 Bags:RefreshWindow()
 
+do
+ local oldFill,oldShift=Bags.FillAmmo,IsShiftKeyDown
+ local clicked
+ Bags.FillAmmo=function(_,bag) clicked=bag end
+ IsShiftKeyDown=function() return false end
+ Bags.sectionBadges[2].scripts.OnClick()
+ assert(not clicked)
+ IsShiftKeyDown=function() return true end
+ Bags.sectionBadges[1].scripts.OnClick()
+ assert(not clicked)
+ Bags.sectionBadges[2].scripts.OnClick()
+ assert(clicked==2 and Bags.db.storeSupplies)
+ Bags.FillAmmo,IsShiftKeyDown=oldFill,oldShift
+end
 local first=Bags.buttons['0:1']
 assert(first.point[4]==26 and first.point[5]==-58,'Opening must retain real slot order before an explicit sort')
 assert(Bags.sectionBadges[2].title:find('Specialty') or Bags.sectionBadges[2].title:find('Spezial'),'Specialty bags need a separate visible section')

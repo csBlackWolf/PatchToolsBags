@@ -2,6 +2,10 @@
 
 ## English
 
+At a vendor, hover over the quiver or ammo pouch icon to see the ammunition, quantity and price. Shift + left-click buys whole bundles immediately. Existing ammunition stays in place. The selection uses damage per second when comparable, then item level, quality and price. Close the merchant to stop further purchases.
+
+On Forever, purchased crafting reagents and supported tools go into the reagent bag if space and bag restrictions permit. Disable this in the Bags settings. This does not lock items against manual sale.
+
 Install PatchToolsBags alongside PatchTools in the same client's `Interface/AddOns` folder and enable both. Restart the game if it does not yet recognize the new addon folder. Open the window with `/ptbags`; drag the title to move it and the lower-right corner to scale it. Settings in PatchTools also let you change the columns. `/ptbags reset` restores position, scale and columns, keeping your item layout.
 
 Click **Sort** when you want to reorganize the window and combine partial stacks. Items remain where you placed them until you sort again. General bags share a section; specialty bags have separate sections. Hover over a section's bag icon for its bag names and free-space totals. The small number below it shows free slots.
@@ -17,6 +21,10 @@ Other active bag addons take priority over normal bag hotkeys. With Baganator, B
 The bank view adds a separate compact window while visiting the banker, with search, Sort and specialty-bag sections. Position and scale are saved separately from your bags. Right-clicks and dragging use the normal bank actions. **Bank bags** shows or hides Classic Era bank bag slots. Click a locked slot, or drop a bag onto it, to request a purchase with confirmation. The bag remains on the cursor. The original Blizzard bank is available from settings; `/ptbags bank` returns to the compact view during the same visit. The bank view can be disabled in settings. `/ptbags reset` resets both window sizes and positions, retaining item layouts. Keyrings, warbanks and offline characters are not included. Classic Era has received in-game checks. Forever includes the extra profession bag where available, but still needs a separate in-game check. Very large tooltip groups may exceed the screen; include your tooltip addons and UI scale when reporting a problem.
 
 ## Deutsch
+
+Beim Händler zeigt der Tooltip am Köcher oder Munitionsbeutel Sorte, Menge und Preis. Umschalt + Linksklick kauft sofort ganze Pakete. Vorhandene Munition bleibt erhalten. Bei vergleichbaren Angaben zählt zuerst der Schaden pro Sekunde, danach Gegenstandsstufe, Qualität und Preis. Schließe das Händlerfenster, um weitere Käufe zu stoppen.
+
+In Forever wandern gekaufte Reagenzien und unterstützte Werkzeuge bevorzugt in die Reagenzientasche, sofern sie dort hineinpassen und zugelassen sind. Unter Taschen kannst du das abschalten. Der manuelle Verkauf bleibt möglich.
 
 Installiere PatchToolsBags neben PatchTools im `Interface/AddOns`-Ordner desselben Clients und aktiviere beide Addons. Starte das Spiel neu, falls der neue Addon-Ordner noch nicht erkannt wird. Mit `/ptbags` öffnest du das Fenster. Ziehe die Titelleiste zum Verschieben und die Ecke unten rechts zum Skalieren. Die Spaltenzahl lässt sich in PatchTools einstellen. `/ptbags reset` setzt Position, Skalierung und Spalten zurück; deine Item-Anordnung bleibt erhalten.
 

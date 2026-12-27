@@ -1,3 +1,8 @@
+# PatchToolsBags 0.1.7-alpha.5
+
+- Shift-left-click a quiver or ammo pouch icon at a vendor to buy full packs of the best usable matching ammunition.
+- Added optional placement of newly purchased profession supplies in the reagent bag on Forever.
+
 # PatchToolsBags 0.1.7-alpha.4
 
 - Added diagnostics for bag refreshes and completed or interrupted sorting.

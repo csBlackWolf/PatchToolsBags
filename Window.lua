@@ -334,13 +334,19 @@ function Bags:RefreshWindow()
     for index,section in ipairs(sections) do
         local badge=self.sectionBadges[index]
         if not badge then
-            badge=CreateFrame("Frame",nil,f); badge:SetSize(20,40); badge:EnableMouse(true)
+            badge=CreateFrame("Button",nil,f); badge:SetSize(20,40); badge:EnableMouse(true)
+            badge:RegisterForClicks("LeftButtonUp")
+            badge:SetScript("OnClick",function()
+                if badge.bag and IsShiftKeyDown() then self:FillAmmo(badge.bag) end
+            end)
             badge.icon=badge:CreateTexture(nil,"ARTWORK"); badge.icon:SetSize(18,18); badge.icon:SetPoint("TOP",0,-2)
             badge.count=self:Text(badge,"",10); badge.count:SetPoint("TOP",0,-23)
             badge:SetScript("OnEnter",function()
                 GameTooltip:SetOwner(badge,"ANCHOR_LEFT")
                 GameTooltip:SetText(badge.title,1,0.82,0)
                 GameTooltip:AddLine(badge.detail,1,1,1,true)
+                local hint=badge.bag and self:AmmoHint(badge.bag)
+                if hint then GameTooltip:AddLine(hint,.4,1,.4,true) end
                 for _,line in ipairs(badge.bagLines) do GameTooltip:AddLine(line,0.8,0.8,0.8,true) end
                 GameTooltip:Show()
             end)
@@ -348,6 +354,7 @@ function Bags:RefreshWindow()
             self.sectionBadges[index]=badge
         end
         local getName=C_Container.GetBagName or GetBagName
+        badge.bag=not self.isBank and section.key~="general" and section.bag or nil
         badge.title=section.key=="general" and (self.isBank and self:T("Bank storage","Bankfach") or self:T("Combined bags","Zusammengefasste Taschen"))
             or (getName and getName(section.bag)) or self:T("Specialty bag","Spezialtasche")
         local free,bagOrder,counts=0,{},{}
